@@ -1,18 +1,23 @@
+<?php
+$reviews_items = get_field( 'field_reviews_items', 'options' );
+
+if ( ! is_array( $reviews_items ) || empty( $reviews_items ) ) {
+	$reviews_items = be_reviews_default_items();
+}
+?>
 <section>
             <div class="wrap">
                 <div class="tst rv" id="ts">
-                    <div class="sl on"><span class="qm">”</span><q>تجربة رائعة مع فريق إبداع .. احترافية في العمل ودعم
-                            مستمر ونتيجة تفوق توقعاتنا.</q><img src="assets/img/avatar.webp" alt="أحمد محمد">
-                        <div><cite>أحمد محمد</cite><small>مدير شركة عقارية</small></div>
-                    </div>
-                    <div class="sl"><span class="qm">”</span><q>سرعة في التسليم وتصميم أنيق رفع مبيعات متجرنا بشكل
-                            ملحوظ.</q><i class="av">س</i>
-                        <div><cite>سارة علي</cite><small>صاحبة متجر إلكتروني</small></div>
-                    </div>
-                    <div class="sl"><span class="qm">”</span><q>موقع قانوني بهوية واضحة ساعدنا على الوصول لعملاء
-                            جدد.</q><i class="av">خ</i>
-                        <div><cite>خالد حسن</cite><small>محامٍ ومستشار قانوني</small></div>
-                    </div>
+                    <?php foreach ( $reviews_items as $index => $review ) : ?>
+                        <div class="sl<?php echo 0 === $index ? ' on' : ''; ?>"><span class="qm">”</span><q><?php echo esc_html( $review['quote'] ); ?></q>
+                            <?php if ( ! empty( $review['avatar'] ) ) : ?>
+                                <img src="<?php echo esc_url( $review['avatar'] ); ?>" alt="<?php echo esc_attr( $review['name'] ); ?>">
+                            <?php elseif ( ! empty( $review['initial'] ) ) : ?>
+                                <i class="av"><?php echo esc_html( $review['initial'] ); ?></i>
+                            <?php endif; ?>
+                            <div><cite><?php echo esc_html( $review['name'] ); ?></cite><small><?php echo esc_html( $review['role'] ); ?></small></div>
+                        </div>
+                    <?php endforeach; ?>
                 </div>
                 <div class="pg" id="pg"></div>
             </div>
