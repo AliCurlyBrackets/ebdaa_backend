@@ -13,12 +13,6 @@ addEventListener('scroll',function(){var y=scrollY+140,cur=secs[0];secs.forEach(
 /* hero parallax */
 var st=$('.stage');
 if(st&&matchMedia('(pointer:fine)').matches)$('.hero').addEventListener('mousemove',function(e){var x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5;$('.person').style.translate=x*-14+'px '+y*-10+'px';$('.brush').style.translate=x*26+'px '+y*18+'px';$$('.fc').forEach(function(f,i){f.style.translate=x*(i?30:-30)+'px '+y*24+'px'})});
-/* clients marquee */
-var names=['SkyTech','Global Trade','NextLevel','Dream Home','Legal Pro','EduPlus'],ic='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>',h='';
-h='<img src="assets/img/strip.webp" alt="عملاؤنا">';
-$('#mt').innerHTML=h+h+h+h;
-var mt=$('#mt'),sh=0;function shift(d){sh+=d*160;mt.style.marginInlineStart=sh+'px'}
-$('#nx').onclick=function(){shift(-1)};$('#pv').onclick=function(){shift(1)};
 $$('.q button').forEach(function(b){b.onclick=function(){var q=b.parentNode,o=q.classList.contains('open');$$('.q').forEach(function(x){x.classList.remove('open')});if(!o)q.classList.add('open')}});
 /* testimonials */
 var sl=$$('.sl'),pg=$('#pg'),ci=0,tm;
