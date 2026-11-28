@@ -1,40 +1,19 @@
+<?php
+$faq_tag   = get_field( 'field_faq_tag', 'options' );
+$faq_title = get_field( 'field_faq_title', 'options' );
+$faq_items = get_field( 'field_faq_items', 'options' );
 
+if ( ! is_array( $faq_items ) || empty( $faq_items ) ) {
+	$faq_items = be_faq_default_items();
+}
+?>
         <section id="faq">
             <div class="wrap">
-                <p class="tag rv">الأسئلة الشائعة</p>
-                <h2 class="ttl rv">إجابات على أكثر ما يشغل بالك</h2>
-                <div class="faq">
-                    <div class="q open"><button>كم يستغرق تنفيذ الموقع؟<i>＋</i></button>
-                        <div class="a">
-                            <p>من أسبوعين إلى 6 أسابيع حسب حجم المشروع والباقة، وبنتفق معاك على جدول زمني واضح من
-                                البداية.</p>
-                        </div>
-                    </div>
-                    <div class="q"><button>هل الموقع يعمل على الموبايل؟<i>＋</i></button>
-                        <div class="a">
-                            <p>طبعاً، كل مواقعنا متجاوبة وتظهر بشكل مثالي على الموبايل والتابلت والكمبيوتر.</p>
-                        </div>
-                    </div>
-                    <div class="q"><button>هل أقدر أعدّل المحتوى بنفسي؟<i>＋</i></button>
-                        <div class="a">
-                            <p>نعم، بنوفر لوحة تحكم سهلة تقدر من خلالها تعدّل النصوص والصور بدون خبرة برمجية.</p>
-                        </div>
-                    </div>
-                    <div class="q"><button>هل في دعم فني بعد التسليم؟<i>＋</i></button>
-                        <div class="a">
-                            <p>كل باقة فيها فترة دعم فني مجانية، وبعدها تقدر تجدد بخطة صيانة شهرية أو سنوية.</p>
-                        </div>
-                    </div>
-                    <div class="q"><button>هل يمكن ترقية الباقة لاحقاً؟<i>＋</i></button>
-                        <div class="a">
-                            <p>أكيد، تقدر تنتقل لباقة أعلى في أي وقت وتدفع الفرق فقط.</p>
-                        </div>
-                    </div>
-                    <div class="q"><button>إزاي أبدأ معاكم؟<i>＋</i></button>
-                        <div class="a">
-                            <p>تواصل معانا من قسم التواصل، وهنرد عليك خلال 24 ساعة لتحديد احتياجك وإرسال عرض سعر.</p>
-                        </div>
-                    </div>
-                </div>
+                <p class="tag rv"><?php echo esc_html( $faq_tag ); ?></p>
+                <h2 class="ttl rv"><?php echo esc_html( $faq_title ); ?></h2>
+                <div class="faq"><?php foreach ( $faq_items as $index => $item ) : ?>
+                    <div class="q<?php echo 0 === $index ? ' open' : ''; ?>"><button><?php echo esc_html( $item['question'] ); ?><i>＋</i></button>
+                        <div class="a"><p><?php echo esc_html( $item['answer'] ); ?></p></div>
+                    </div><?php endforeach; ?></div>
             </div>
         </section>
