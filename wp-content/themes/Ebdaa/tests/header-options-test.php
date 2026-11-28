@@ -133,6 +133,94 @@ check(
 	'field group is attached to the Header Setting options page'
 );
 
+$GLOBALS['ebdaa_test']['values'] = array(
+	'header_logo'      => 'https://example.test/wp-content/uploads/2026/11/uploaded-logo.webp',
+	'header_link'      => 'https://example.test/custom-home',
+	'header_link_name' => 'TEST logo name',
+);
+
+ob_start();
+include $theme_dir . '/header.php';
+$html = ob_get_clean();
+
+check(
+	strpos( $html, 'src="https://example.test/wp-content/uploads/2026/11/uploaded-logo.webp"' ) !== false,
+	'header renders the uploaded logo URL as the img src'
+);
+check(
+	strpos( $html, 'href="https://example.test/custom-home"' ) !== false,
+	'header renders the link option as the logo anchor href'
+);
+check(
+	strpos( $html, 'alt="TEST logo name"' ) !== false,
+	'header renders the link name option as the logo alt text'
+);
+check( strpos( $html, 'src="assets/img/logo.webp"' ) === false, 'header no longer hardcodes the logo path' );
+check(
+	strpos( $html, 'alt="شعار إبداع للتسويق والتطوير التقني"' ) === false,
+	'header no longer hardcodes the logo alt text'
+);
+check( count( $GLOBALS['ebdaa_test']['post_ids'] ) === 3, 'header reads every field from the options page' );
+check(
+	count( array_filter( $GLOBALS['ebdaa_test']['selectors'], function ( $selector ) {
+		return strpos( $selector, 'field_' ) === 0;
+	} ) ) === 3,
+	'header resolves fields by their ACF keys'
+);
+check(
+	count( array_unique( $GLOBALS['ebdaa_test']['post_ids'] ) ) === 1 && $GLOBALS['ebdaa_test']['post_ids'][0] === 'options',
+	'header resolves fields with the options post id'
+);
+
+$GLOBALS['ebdaa_test']['post_ids']  = array();
+$GLOBALS['ebdaa_test']['selectors'] = array();
+$GLOBALS['ebdaa_test']['values']    = array(
+	'header_logo'      => 'javascript:alert(1)',
+	'header_link'      => 'javascript:alert(1)',
+	'header_link_name' => '<script>alert(1)</script>',
+);
+
+ob_start();
+include $theme_dir . '/header.php';
+$escaped_html = ob_get_clean();
+
+check( strpos( $escaped_html, '<script>alert(1)</script>' ) === false, 'option values cannot inject markup into the header' );
+check( strpos( $escaped_html, 'javascript:alert(1)' ) === false, 'unsafe logo and link URLs are not rendered' );
+check(
+	strpos( $escaped_html, 'alt="&lt;script&gt;alert(1)&lt;/script&gt;"' ) !== false,
+	'link name is escaped before rendering'
+);
+
+$GLOBALS['ebdaa_test']['values'] = array(
+	'header_link'      => '#home',
+	'header_link_name' => 'شعار إبداع للتسويق والتطوير التقني',
+);
+
+ob_start();
+include $theme_dir . '/header.php';
+$no_logo_html = ob_get_clean();
+
+check( strpos( $no_logo_html, '<img' ) === false, 'no placeholder logo is rendered when no logo is uploaded' );
+check( strpos( $no_logo_html, 'class="wrap nav"' ) !== false, 'header navigation markup is preserved' );
+
+$defaults = array();
+
+foreach ( isset( $group['fields'] ) ? $group['fields'] : array() as $field ) {
+	if ( array_key_exists( 'default_value', $field ) ) {
+		$defaults[ $field['name'] ] = $field['default_value'];
+	}
+}
+
+check( isset( $defaults['header_link'] ) && $defaults['header_link'] === '#home', 'link default preserves the original home link' );
+check(
+	isset( $defaults['header_link_name'] ) && $defaults['header_link_name'] === 'شعار إبداع للتسويق والتطوير التقني',
+	'link name default preserves the original alt text'
+);
+
+$index_source = file_get_contents( $theme_dir . '/index.php' );
+
+check( strpos( $index_source, 'get_header()' ) !== false, 'front page loads the header' );
+
 if ( $failures ) {
 	echo count( $failures ) . ' test(s) failed.' . PHP_EOL;
 	exit( 1 );

@@ -1,3 +1,8 @@
+<?php
+$header_logo      = get_field( 'field_header_logo', 'options' );
+$header_link      = get_field( 'field_header_link', 'options' );
+$header_link_name = get_field( 'field_header_link_name', 'options' );
+?>
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 
@@ -17,8 +22,11 @@
 
 <body>
     <header id="hd">
-        <div class="wrap nav"><a href="#home"><img src="assets/img/logo.webp"
-                    alt="شعار إبداع للتسويق والتطوير التقني"></a>
+        <div class="wrap nav">
+            <?php if ( $header_logo ) : ?>
+            <a href="<?php echo esc_url( $header_link ); ?>"><img src="<?php echo esc_url( $header_logo ); ?>"
+                        alt="<?php echo esc_attr( $header_link_name ); ?>"></a>
+            <?php endif; ?>
             <ul id="mn">
                 <li><a class="on" href="#home">الرئيسية</a></li>
                 <li><a href="services.html">خدماتنا</a></li>
