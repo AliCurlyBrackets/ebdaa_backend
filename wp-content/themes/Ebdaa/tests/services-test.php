@@ -499,6 +499,54 @@ check( substr_count( $html, 'class="plan rv' ) === 3, 'pricing renders all packa
 check( strpos( $html, '<li>دومين واستضافة مجاناً لأول سنة</li>' ) !== false, 'pricing includes the included feature as the first list item' );
 check( strpos( $html, '<em>الأكثر طلباً</em>' ) !== false, 'the featured package keeps its badge' );
 
+/* --- Baka section --- */
+
+$baka_source = file_get_contents( $theme_dir . '/template-parts/baka.php' );
+
+foreach ( array( 'الأساسية', 'الاحترافية', 'المتقدمة' ) as $hardcoded_plan ) {
+	check( strpos( $baka_source, $hardcoded_plan ) === false, "baka template no longer hardcodes {$hardcoded_plan}" );
+}
+
+ob_start();
+include $theme_dir . '/template-parts/baka.php';
+$baka_html = ob_get_clean();
+
+check( strpos( $baka_html, 'id="pricing"' ) !== false, 'baka section keeps the pricing anchor used by the navigation' );
+check( substr_count( $baka_html, 'class="plan rv' ) === 6, 'baka renders one card per published service' );
+
+foreach ( be_get_services() as $baka_service ) {
+	check( strpos( $baka_html, esc_html( $baka_service['name'] ) ) !== false, "baka renders the service name {$baka_service['name']}" );
+}
+
+check( strpos( $baka_html, '<li>وسيط عقاري</li>' ) !== false, 'baka renders the package names of a service' );
+check( strpos( $baka_html, 'href="https://ebdaa.test/service/realestate"' ) !== false, 'baka cards link to their service page' );
+check( strpos( $baka_html, 'aria-roledescription="carousel"' ) !== false, 'baka section is exposed as a carousel' );
+check( strpos( $baka_html, 'id="btr"' ) !== false, 'baka slider has a scrollable track' );
+check( strpos( $baka_html, 'id="bnx"' ) !== false && strpos( $baka_html, 'id="bpv"' ) !== false, 'baka slider has next and previous controls' );
+check( strpos( $baka_html, 'id="bcdots"' ) !== false, 'baka slider has pagination dots' );
+check( strpos( $baka_html, 'setInterval(' ) !== false, 'baka slider autoplays' );
+check( strpos( $baka_html, 'prefers-reduced-motion' ) !== false, 'baka slider respects reduced motion' );
+
+$GLOBALS['be_test']['values'][101]['card_label'] = '<script>alert(1)</script>';
+be_clear_services_cache();
+ob_start();
+include $theme_dir . '/template-parts/baka.php';
+$baka_escaped = ob_get_clean();
+check( strpos( $baka_escaped, '&lt;script&gt;alert(1)&lt;/script&gt;' ) !== false, 'service names are escaped before rendering' );
+check( strpos( $baka_escaped, '<script>alert(1)</script>' ) === false, 'a service name cannot inject markup into the section' );
+$GLOBALS['be_test']['values'][101]['card_label'] = '';
+be_clear_services_cache();
+
+$baka_posts = $GLOBALS['be_test']['posts'];
+$GLOBALS['be_test']['posts'] = array();
+be_clear_services_cache();
+ob_start();
+include $theme_dir . '/template-parts/baka.php';
+$baka_empty = ob_get_clean();
+check( trim( $baka_empty ) === '', 'the section is omitted when there are no services' );
+$GLOBALS['be_test']['posts'] = $baka_posts;
+be_clear_services_cache();
+
 ob_start();
 include $theme_dir . '/template-parts/services/faq.php';
 $html = ob_get_clean();
