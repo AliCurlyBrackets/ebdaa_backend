@@ -137,6 +137,74 @@ check(
 	'field group is attached to the Footer Setting options page'
 );
 
+$GLOBALS['ebdaa_test']['values'] = array(
+	'footer_logo'      => 'https://example.test/wp-content/uploads/2026/11/uploaded-logo.webp',
+	'footer_link'      => '#test-footer',
+	'footer_link_name' => 'TEST footer name',
+);
+
+ob_start();
+include $theme_dir . '/footer.php';
+$html = ob_get_clean();
+
+foreach ( $GLOBALS['ebdaa_test']['values'] as $value ) {
+	check( strpos( $html, $value ) !== false, "footer template renders option value {$value}" );
+}
+
+check( count( $GLOBALS['ebdaa_test']['post_ids'] ) === 3, 'footer template reads every field from the options page' );
+check(
+	count( array_filter( $GLOBALS['ebdaa_test']['selectors'], function ( $selector ) {
+		return strpos( $selector, 'field_' ) === 0;
+	} ) ) === 3,
+	'footer template resolves fields by their ACF keys'
+);
+check(
+	count( array_unique( $GLOBALS['ebdaa_test']['post_ids'] ) ) === 1 && $GLOBALS['ebdaa_test']['post_ids'][0] === 'options',
+	'footer template resolves fields with the options post id'
+);
+check(
+	strpos( $html, 'src="https://example.test/wp-content/uploads/2026/11/uploaded-logo.webp"' ) !== false,
+	'footer template uses the uploaded logo as the img src'
+);
+check( strpos( $html, 'href="#test-footer"' ) !== false, 'footer template uses the configured link for the logo' );
+check( strpos( $html, 'alt="TEST footer name"' ) !== false, 'footer template uses the configured link name as the alt text' );
+check( strpos( $html, 'assets/img/logo.webp' ) === false, 'footer logo is no longer hardcoded' );
+
+$GLOBALS['ebdaa_test']['post_ids']  = array();
+$GLOBALS['ebdaa_test']['selectors'] = array();
+$GLOBALS['ebdaa_test']['values']    = array(
+	'footer_logo'      => '" onerror="alert(1)',
+	'footer_link'      => 'javascript:alert(1)',
+	'footer_link_name' => '<script>alert(1)</script>',
+);
+
+ob_start();
+include $theme_dir . '/footer.php';
+$escaped_html = ob_get_clean();
+
+check( strpos( $escaped_html, '&lt;script&gt;' ) !== false, 'option values are escaped before rendering' );
+check( strpos( $escaped_html, '<script>' ) === false, 'option values cannot inject markup into the footer' );
+check( strpos( $escaped_html, 'href=""' ) !== false, 'javascript: links are not rendered as href values' );
+check( strpos( $escaped_html, 'onerror="alert(1)"' ) === false, 'logo value cannot break out of the src attribute' );
+
+$defaults = array();
+
+foreach ( isset( $group['fields'] ) ? $group['fields'] : array() as $field ) {
+	if ( array_key_exists( 'default_value', $field ) ) {
+		$defaults[ $field['name'] ] = $field['default_value'];
+	}
+}
+
+$GLOBALS['ebdaa_test']['values'] = $defaults;
+
+ob_start();
+include $theme_dir . '/footer.php';
+$default_html = ob_get_clean();
+
+foreach ( array( 'href="#home"><img', 'alt="إبداع"' ) as $text ) {
+	check( strpos( $default_html, $text ) !== false, "default option value preserves original content: {$text}" );
+}
+
 if ( $failures ) {
 	echo count( $failures ) . ' test(s) failed.' . PHP_EOL;
 	exit( 1 );

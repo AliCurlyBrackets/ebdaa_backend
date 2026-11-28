@@ -1,9 +1,15 @@
+<?php
+$footer_logo      = get_field( 'field_footer_logo', 'options' );
+$footer_link      = get_field( 'field_footer_link', 'options' );
+$footer_link_name = get_field( 'field_footer_link_name', 'options' );
+?>
  </main>
 
     <footer id="footer">
         <div class="wrap">
             <div class="fg">
-                <div><img src="assets/img/logo.webp" alt="إبداع">
+                <div><a href="<?php echo esc_url( $footer_link ); ?>"><img src="<?php echo esc_attr( $footer_logo ); ?>"
+                            alt="<?php echo esc_attr( $footer_link_name ); ?>"></a>
                     <p style="color:var(--mut);font-size:14px;margin:0">Build · Grow · Inspire</p>
                 </div>
                 <div>
