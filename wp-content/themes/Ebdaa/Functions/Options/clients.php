@@ -34,6 +34,35 @@ if ( function_exists( 'acf_add_local_field_group' ) ) {
 					'type'          => 'text',
 					'default_value' => 'نفخر بالعمل مع أفضل العملاء',
 				),
+				array(
+					'key'        => 'field_clients_items',
+					'label'      => 'Clients',
+					'name'       => 'clients_items',
+					'type'       => 'repeater',
+					'sub_fields' => array(
+						array(
+							'key'   => 'field_clients_item_name',
+							'label' => 'Client name',
+							'name'  => 'name',
+							'type'  => 'text',
+						),
+						array(
+							'key'   => 'field_clients_item_industry',
+							'label' => 'Client industry',
+							'name'  => 'industry',
+							'type'  => 'text',
+						),
+						array(
+							'key'           => 'field_clients_item_logo',
+							'label'         => 'Client logo',
+							'name'          => 'logo',
+							'type'          => 'image',
+							'return_format' => 'url',
+							'preview_size'  => 'medium',
+							'library'       => 'all',
+						),
+					),
+				),
 			),
 			'location'              => array(
 				array(

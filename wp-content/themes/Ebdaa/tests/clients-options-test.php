@@ -46,6 +46,20 @@ function esc_html( $value ) {
 	return htmlspecialchars( (string) $value, ENT_QUOTES, 'UTF-8' );
 }
 
+function esc_attr( $value ) {
+	return htmlspecialchars( (string) $value, ENT_QUOTES, 'UTF-8' );
+}
+
+function esc_url( $value ) {
+	$value = (string) $value;
+
+	if ( strpos( $value, 'javascript:' ) === 0 ) {
+		return '';
+	}
+
+	return htmlspecialchars( $value, ENT_QUOTES, 'UTF-8' );
+}
+
 require $theme_dir . '/functions.php';
 
 $failures = array();
@@ -74,16 +88,54 @@ check( isset( $group['title'] ) && $group['title'] === 'Clients', 'field group i
 
 $names = isset( $group['fields'] ) ? array_column( $group['fields'], 'name' ) : array();
 
-foreach ( array( 'clients_tag', 'clients_title' ) as $name ) {
+foreach ( array( 'clients_tag', 'clients_title', 'clients_items' ) as $name ) {
 	check( in_array( $name, $names, true ), "field {$name} is registered" );
 }
 
+$fields_by_name = array();
+
 foreach ( isset( $group['fields'] ) ? $group['fields'] : array() as $field ) {
+	$fields_by_name[ $field['name'] ] = $field;
+}
+
+foreach ( array( 'clients_tag', 'clients_title' ) as $name ) {
 	check(
-		isset( $field['type'] ) && $field['type'] === 'text',
-		"{$field['name']} uses an editable text field"
+		isset( $fields_by_name[ $name ]['type'] ) && $fields_by_name[ $name ]['type'] === 'text',
+		"{$name} uses an editable text field"
 	);
 }
+
+check(
+	isset( $fields_by_name['clients_items']['type'] ) && $fields_by_name['clients_items']['type'] === 'repeater',
+	'client entries are editable in a repeater'
+);
+
+$sub_fields = isset( $fields_by_name['clients_items']['sub_fields'] ) ? $fields_by_name['clients_items']['sub_fields'] : array();
+$sub_by_name = array();
+
+foreach ( $sub_fields as $field ) {
+	$sub_by_name[ $field['name'] ] = $field;
+}
+
+foreach ( array( 'name', 'industry' ) as $name ) {
+	check(
+		isset( $sub_by_name[ $name ]['type'] ) && $sub_by_name[ $name ]['type'] === 'text',
+		"client {$name} uses an editable text field"
+	);
+}
+
+check(
+	isset( $sub_by_name['logo']['type'] ) && $sub_by_name['logo']['type'] === 'image',
+	'client logo uses the native image upload field, not a path text field'
+);
+check(
+	isset( $sub_by_name['logo']['return_format'] ) && $sub_by_name['logo']['return_format'] === 'url',
+	'client logo returns the uploaded image URL'
+);
+check(
+	isset( $sub_by_name['logo'] ) && ! array_key_exists( 'default_value', $sub_by_name['logo'] ),
+	'client logo has no hardcoded path default'
+);
 
 $location = isset( $group['location'][0][0] ) ? $group['location'][0][0] : array();
 
@@ -95,21 +147,27 @@ check(
 $GLOBALS['ebdaa_test']['values'] = array(
 	'clients_tag'   => 'TEST tag',
 	'clients_title' => 'TEST title',
+	'clients_items' => array(
+		array( 'name' => 'TEST client one', 'industry' => 'TEST industry one', 'logo' => 'https://example.test/wp-content/uploads/logo-one.svg' ),
+		array( 'name' => 'TEST client two', 'industry' => 'TEST industry two', 'logo' => 'https://example.test/wp-content/uploads/logo-two.svg' ),
+	),
 );
 
 ob_start();
 include $theme_dir . '/template-parts/clients.php';
 $html = ob_get_clean();
 
-foreach ( $GLOBALS['ebdaa_test']['values'] as $value ) {
-	check( strpos( $html, $value ) !== false, "clients template renders option value {$value}" );
-}
-
-check( count( $GLOBALS['ebdaa_test']['post_ids'] ) === 2, 'clients template reads every field from the options page' );
+check( strpos( $html, 'TEST tag' ) !== false, 'clients template renders the option tag' );
+check( strpos( $html, 'TEST title' ) !== false, 'clients template renders the option title' );
+check( strpos( $html, 'TEST client one' ) !== false, 'clients template renders the option client name' );
+check( strpos( $html, 'TEST industry two' ) !== false, 'clients template renders the option client industry' );
+check( strpos( $html, 'src="https://example.test/wp-content/uploads/logo-one.svg"' ) !== false, 'clients template renders the uploaded logo URL' );
+check( substr_count( $html, '<div class="cc' ) === 2, 'clients template renders one card per option entry' );
+check( count( $GLOBALS['ebdaa_test']['post_ids'] ) === 3, 'clients template reads every field from the options page' );
 check(
 	count( array_filter( $GLOBALS['ebdaa_test']['selectors'], function ( $selector ) {
 		return strpos( $selector, 'field_' ) === 0;
-	} ) ) === 2,
+	} ) ) === 3,
 	'clients template resolves fields by their ACF keys'
 );
 check(
@@ -118,18 +176,25 @@ check(
 );
 check( strpos( $html, 'عملاؤنا' ) === false, 'clients tag is no longer hardcoded' );
 check( strpos( $html, 'نفخر بالعمل مع أفضل العملاء' ) === false, 'clients title is no longer hardcoded' );
-check( strpos( $html, 'id="mt"' ) !== false, 'clients template keeps the marquee container' );
+check( strpos( $html, 'SkyTech' ) === false, 'hardcoded client data is no longer in the template' );
+check( strpos( $html, 'id="ctr"' ) !== false, 'clients template keeps the slider container' );
 
 $GLOBALS['ebdaa_test']['post_ids']  = array();
 $GLOBALS['ebdaa_test']['selectors'] = array();
-$GLOBALS['ebdaa_test']['values']    = array( 'clients_title' => '<script>alert(1)</script>' );
+$GLOBALS['ebdaa_test']['values']    = array(
+	'clients_title' => '<script>alert(1)</script>',
+	'clients_items' => array(
+		array( 'name' => '<script>alert(1)</script>', 'industry' => '<b>bad</b>', 'logo' => 'javascript:alert(1)' ),
+	),
+);
 
 ob_start();
 include $theme_dir . '/template-parts/clients.php';
 $escaped_html = ob_get_clean();
 
 check( strpos( $escaped_html, '&lt;script&gt;' ) !== false, 'option values are escaped before rendering' );
-check( strpos( $escaped_html, '<script>' ) === false, 'option values cannot inject markup into the template' );
+check( strpos( $escaped_html, '<script>alert(1)</script>' ) === false, 'option values cannot inject markup into the template' );
+check( strpos( $escaped_html, 'javascript:alert(1)' ) === false, 'unsafe logo URLs are not rendered' );
 
 $defaults = array();
 
@@ -151,6 +216,8 @@ foreach ( array(
 ) as $text ) {
 	check( strpos( $default_html, $text ) !== false, "default option value preserves original content: {$text}" );
 }
+
+check( strpos( $default_html, '<img' ) === false, 'no placeholder logos are rendered when no logos are uploaded' );
 
 $index_source = file_get_contents( $theme_dir . '/index.php' );
 

@@ -1,3 +1,8 @@
+<?php
+$clients_tag   = get_field( 'field_clients_tag', 'options' );
+$clients_title = get_field( 'field_clients_title', 'options' );
+$clients_items = get_field( 'field_clients_items', 'options' );
+?>
 <style>
     /* ===== أساسيات (موجودة في موقعك غالباً - احذفها لو مكررة) ===== */
 :root{--bg:#06182a;--bg2:#0a2236;--card:#0c2a40;--line:#17405c;--mut:#9fb6c8;--cy:#14d6e6;--or:#ff8a1f;color-scheme:dark}
@@ -26,7 +31,7 @@ body{margin:0;background:var(--bg);color:#fff;font-family:Cairo,system-ui,sans-s
 .ci{width:58px;height:58px;margin:0 auto 12px;border-radius:18px;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,#14d6e6,#0b6f8e);box-shadow:0 8px 22px #14d6e655;transition:.5s}
 .cc.o .ci{background:linear-gradient(145deg,#ffa043,#ff5e0a);box-shadow:0 8px 22px #ff8a1f55}
 .cc:hover .ci{transform:rotate(-8deg) scale(1.1)}
-.ci svg{width:30px;height:30px}
+.ci img{display:block;max-width:100%;max-height:100%;object-fit:contain;border-radius:14px}
 .cc b{display:block;font-size:18px;direction:ltr;line-height:1.4}.cc small{color:var(--mut);font-size:13px}
 .sb{position:absolute;top:calc(50% - 2px);translate:0 -50%;z-index:2;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg2);color:#fff;font-size:24px;line-height:1;cursor:pointer;transition:.3s;padding:0}
 .sb.pv{right:0}.sb.nx{left:0}
@@ -44,11 +49,21 @@ body{margin:0;background:var(--bg);color:#fff;font-family:Cairo,system-ui,sans-s
 </style>
 <section id="clients" class="cx">
     <div class="wrap">
-        <p class="tag rv">عملاؤنا</p>
-        <h2 class="ttl rv">نفخر بالعمل مع أفضل العملاء</h2>
+        <p class="tag rv"><?php echo esc_html( $clients_tag ); ?></p>
+        <h2 class="ttl rv"><?php echo esc_html( $clients_title ); ?></h2>
         <p class="cx-sub rv">شركات ومؤسسات في مختلف المجالات وثقت بنا في بناء حضورها الرقمي.</p>
-        <div class="csl rv" role="region" aria-roledescription="carousel" aria-label="عملاؤنا"><button class="sb pv" id="cpv" aria-label="السابق" type="button">›</button>
-            <div class="ctr" id="ctr" tabindex="0"></div><button class="sb nx" id="cnx" aria-label="التالي" type="button">‹</button>
+        <div class="csl rv" role="region" aria-roledescription="carousel" aria-label="<?php echo esc_attr( $clients_tag ); ?>"><button class="sb pv" id="cpv" aria-label="السابق" type="button">›</button>
+            <div class="ctr" id="ctr" tabindex="0"><?php if ( is_array( $clients_items ) ) : ?>
+                <?php foreach ( $clients_items as $index => $client ) : ?>
+                    <div class="cc<?php echo $index % 2 ? ' o' : ''; ?>" role="group" aria-roledescription="slide" aria-label="<?php echo esc_attr( ( $index + 1 ) . ' / ' . count( $clients_items ) ); ?>">
+                        <?php if ( ! empty( $client['logo'] ) ) : ?>
+                            <span class="ci"><img src="<?php echo esc_url( $client['logo'] ); ?>" alt="<?php echo esc_attr( $client['name'] ); ?>"></span>
+                        <?php endif; ?>
+                        <b><?php echo esc_html( $client['name'] ); ?></b>
+                        <small><?php echo esc_html( $client['industry'] ); ?></small>
+                    </div>
+                <?php endforeach; ?>
+            <?php endif; ?></div><button class="sb nx" id="cnx" aria-label="التالي" type="button">‹</button>
         </div>
         <div class="cdt" id="cdots"></div>
         <div class="cx-foot rv"><span>انضم إلى أكثر من <b>150</b> عميل سعيد</span><a class="btn pri" href="#contact">ابدأ مشروعك ←</a></div>
@@ -56,14 +71,10 @@ body{margin:0;background:var(--bg);color:#fff;font-family:Cairo,system-ui,sans-s
 </section>
 
 <script>
-    /* قسم العملاء - سلايدر. الاتجاه RTL يُكتشف تلقائياً.
-   لتعديل العملاء: غيّر المصفوفة CL  [الاسم، المجال، مسارات SVG] */
+    /* قسم العملاء - سلايدر. الاتجاه RTL يُكتشف تلقائياً. */
 var $=function(s,c){return(c||document).querySelector(s)},$$=function(s,c){return[].slice.call((c||document).querySelectorAll(s))};
-var CL=[['SkyTech','تقنية وبرمجيات','<path d="M5 19c0-4 3-9 8-12l5-2-2 5c-3 5-8 8-11 9zM9 15l-4 4M14 10h.01"/>'],['Global Trade','تجارة واستيراد','<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>'],['NextLevel','استشارات أعمال','<path d="M6 17l6-6 6 6M6 11l6-6 6 6"/>'],['Dream Home','عقارات وتطوير','<path d="M3 11l9-7 9 7v9H3zM9 20v-6h6v6"/>'],['Legal Pro','محاماة واستشارات','<path d="M12 3v18M5 7h14M5 7l-3 7a3 3 0 006 0zM19 7l-3 7a3 3 0 006 0zM8 21h8"/>'],['EduPlus','تعليم وكورسات','<path d="M2 9l10-5 10 5-10 5zM6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"/>'],['MediCare','رعاية صحية','<path d="M12 21s-8-5-8-11a4.5 4.5 0 018-3 4.5 4.5 0 018 3c0 6-8 11-8 11z"/>'],['Foodies','مطاعم وضيافة','<path d="M7 3v8M4 3v5a3 3 0 006 0V3M7 11v10M17 3c-2 2-3 5-3 8h3v10"/>']];
 (function(){
-var tr=$('#ctr'),dots=$('#cdots'),n=CL.length,PAD=4,GAP=18,reduce=matchMedia('(prefers-reduced-motion:reduce)').matches,hold=0,until=0,vis=true,pv=1,pages=1,busy=0,bt;
-tr.innerHTML=CL.map(function(c,i){return '<div class="cc'+(i%2?' o':'')+'" role="group" aria-roledescription="slide" aria-label="'+(i+1)+' / '+n+'"><span class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+c[2]+'</svg></span><b>'+c[0]+'</b><small>'+c[1]+'</small></div>'}).join('');
-var cs=$$('.cc',tr);
+var tr=$('#ctr'),dots=$('#cdots'),cs=$$('.cc',tr),n=cs.length,PAD=4,GAP=18,reduce=matchMedia('(prefers-reduced-motion:reduce)').matches,hold=0,until=0,vis=true,pv=1,pages=1,busy=0,bt;
 function rtl(){return getComputedStyle(tr).direction==='rtl'}
 function edge(r){return rtl()?r.right:r.left}
 function start(){return edge(tr.getBoundingClientRect())+(rtl()?-PAD:PAD)}
@@ -71,11 +82,11 @@ function cur(){var s=start(),b=0,m=1e9;cs.forEach(function(c,i){var d=Math.abs(e
 function maxS(){return tr.scrollWidth-tr.clientWidth}
 function atStart(){return Math.abs(tr.scrollLeft)<=3}
 function atEnd(){return Math.abs(tr.scrollLeft)>=maxS()-3}
-function go(i){i=Math.max(0,Math.min(n-1,i));var d=edge(cs[i].getBoundingClientRect())-start();clearTimeout(bt);tr.classList.add('mv');busy=1;tr.scrollTo({left:tr.scrollLeft+d,behavior:reduce?'auto':'smooth'});bt=setTimeout(function(){tr.classList.remove('mv');busy=0;mark()},reduce?50:850)}
+function go(i){if(!n)return;i=Math.max(0,Math.min(n-1,i));var d=edge(cs[i].getBoundingClientRect())-start();clearTimeout(bt);tr.classList.add('mv');busy=1;tr.scrollTo({left:tr.scrollLeft+d,behavior:reduce?'auto':'smooth'});bt=setTimeout(function(){tr.classList.remove('mv');busy=0;mark()},reduce?50:850)}
 function next(){if(atEnd())go(0);else go(Math.min(cur()+pv,n-pv))}
 function prev(){if(atStart())go(n-pv);else go(Math.max(cur()-pv,0))}
 function mark(){var m=maxS(),p=m>3?Math.min(Math.abs(tr.scrollLeft)/m,1):0,k=Math.round(p*(pages-1));$$('button',dots).forEach(function(b,i){b.classList.toggle('on',i===k);b.setAttribute('aria-current',i===k?'true':'false')})}
-function build(){pv=Math.max(1,Math.round((tr.clientWidth+GAP)/(cs[0].getBoundingClientRect().width+GAP)));pages=Math.max(1,Math.ceil(n/pv));dots.innerHTML='';for(var k=0;k<pages;k++)(function(k){var b=document.createElement('button');b.type='button';b.setAttribute('aria-label','المجموعة '+(k+1)+' من '+pages);b.onclick=function(){until=Date.now()+8000;go(Math.round(k*(n-pv)/Math.max(pages-1,1)))};dots.appendChild(b)})(k);dots.style.display=pages>1?'flex':'none';mark()}
+function build(){if(!n){dots.style.display='none';return;}pv=Math.max(1,Math.round((tr.clientWidth+GAP)/(cs[0].getBoundingClientRect().width+GAP)));pages=Math.max(1,Math.ceil(n/pv));dots.innerHTML='';for(var k=0;k<pages;k++)(function(k){var b=document.createElement('button');b.type='button';b.setAttribute('aria-label','المجموعة '+(k+1)+' من '+pages);b.onclick=function(){until=Date.now()+8000;go(Math.round(k*(n-pv)/Math.max(pages-1,1)))};dots.appendChild(b)})(k);dots.style.display=pages>1?'flex':'none';mark()}
 $('#cnx').onclick=function(){until=Date.now()+8000;next()};$('#cpv').onclick=function(){until=Date.now()+8000;prev()};
 tr.addEventListener('scroll',function(){if(!busy)mark()},{passive:true});
 tr.addEventListener('keydown',function(e){if(e.key==='ArrowLeft'){e.preventDefault();rtl()?next():prev()}else if(e.key==='ArrowRight'){e.preventDefault();rtl()?prev():next()}});
