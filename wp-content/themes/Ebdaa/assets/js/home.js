@@ -25,17 +25,7 @@ var sl=$$('.sl'),pg=$('#pg'),ci=0,tm;
 sl.forEach(function(_,i){var b=document.createElement('button');b.setAttribute('aria-label','شهادة '+(i+1));b.onclick=function(){go(i)};pg.appendChild(b)});
 function go(i){ci=i;sl.forEach(function(s,k){s.classList.toggle('on',k===i)});$$('button',pg).forEach(function(b,k){b.classList.toggle('on',k===i)});clearInterval(tm);tm=setInterval(function(){go((ci+1)%sl.length)},5000)}
 go(0);
-var CATS=[];P.forEach(function(p){if(CATS.indexOf(p.cat)<0)CATS.push(p.cat)});
-var LP='blog.html',st={q:'',c:''},seen={};
-try{var sv=JSON.parse(localStorage.getItem('bv')||'{}');P.forEach(function(p){if(sv[p.id])p.v+=sv[p.id]})}catch(e){}
-function fd(s){try{return new Date(s).toLocaleDateString('ar-EG-u-nu-latn',{day:'numeric',month:'long',year:'numeric'})}catch(e){return s}}
-function nf(n){return n.toLocaleString('en-US')}
-function meta(p){return '<div class="mt2"><span>📅 '+fd(p.d)+'</span><span>👁 '+nf(p.v)+' مشاهدة</span><span>⏱ '+p.rt+' دقائق قراءة</span></div>'}
-function card(p,i,big){return '<a class="po'+(big?' big':'')+'" href="'+LP+'#'+p.id+'" style="animation-delay:'+(i*.08)+'s"><div class="th" style="background-image:var('+p.img+')"><span class="cat">'+p.cat+'</span></div><div class="pb2"><h3>'+p.t+'</h3><p>'+p.ex+'</p>'+meta(p)+'<span class="more">اقرأ المقال ←</span></div></a>'}
-function mini(p,rank){return '<a class="mi" href="'+LP+'#'+p.id+'">'+(rank?'<span class="rk">'+rank+'</span>':'<span class="mth" style="background-image:var('+p.img+')"></span>')+'<div><b>'+p.t+'</b><small>'+(rank?'👁 '+nf(p.v)+' مشاهدة':fd(p.d))+'</small></div></a>'}
-
 function initImgs(){var m={realestate:'--i-p1',law:'--i-p2',edu:'--i-p3',stores:'--i-p4',companies:'--i-p5'},r=document.documentElement.style;$$('a.pc').forEach(function(a){var k=(a.getAttribute('href')||'').split('#')[1],i=$('img',a);if(m[k]&&i)r.setProperty(m[k],'url("'+i.src+'")')});var l=$('img.lap');if(l)r.setProperty('--i-lap','url("'+l.src+'")')}
 initImgs();
-$('#hposts').innerHTML=P.slice().sort(function(a,b){return a.d<b.d?1:-1}).slice(0,3).map(function(p,i){return card(p,i,false)}).join('');
 $('#fm').addEventListener('submit',function(e){e.preventDefault();this.innerHTML='<div class="ok">✓ شكراً لك! استلمنا طلبك وسنتواصل معك خلال 24 ساعة.</div>'});
 if(location.hash){var _e=document.getElementById(location.hash.slice(1));if(_e)setTimeout(function(){_e.scrollIntoView()},400)}

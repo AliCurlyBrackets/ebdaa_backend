@@ -16,6 +16,7 @@ include("inc/post-types/service.php");
 include("inc/acf/service-fields.php");
 include("inc/acf/options.php");
 include("inc/services-data.php");
+include("inc/blog-data.php");
 
 function be_add_post_thumbnails_support() {
 	add_theme_support( 'post-thumbnails' );
