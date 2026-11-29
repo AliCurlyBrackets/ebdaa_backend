@@ -17,3 +17,31 @@ if ( ! is_array( $faq_items ) || empty( $faq_items ) ) {
                     </div><?php endforeach; ?></div>
             </div>
         </section>
+
+<script>
+	(function () {
+  var $$ = function (s, c) { return [].slice.call((c || document).querySelectorAll(s)); };
+  var items = $$('.q');
+
+  items.forEach(function (q) {
+    var btn = $$('button', q)[0];
+    btn.setAttribute('aria-expanded', q.classList.contains('open') ? 'true' : 'false');
+
+    btn.addEventListener('click', function () {
+      var wasOpen = q.classList.contains('open');
+
+      // اقفل كل الأسئلة
+      items.forEach(function (x) {
+        x.classList.remove('open');
+        $$('button', x)[0].setAttribute('aria-expanded', 'false');
+      });
+
+      // افتح السؤال اللي اتضغط عليه (لو كان مقفول)
+      if (!wasOpen) {
+        q.classList.add('open');
+        btn.setAttribute('aria-expanded', 'true');
+      }
+    });
+  });
+})();
+</script>
