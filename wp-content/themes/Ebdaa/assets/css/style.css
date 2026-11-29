@@ -93,6 +93,7 @@ footer img{height:56px;width:auto;margin-bottom:10px}
 .nl{display:flex;gap:8px;margin-top:10px}.nl input{flex:1;min-width:0;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px;color:#fff;font:inherit}
 .nl button{width:44px;border:0;border-radius:10px;background:var(--or);cursor:pointer;font-size:18px}
 .soc{display:flex;gap:10px;margin-top:10px}.soc a{width:34px;height:34px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;transition:.3s}.soc a:hover{background:var(--or);color:#000;transform:translateY(-4px)}
+.soc a img{width:20px;height:20px;margin:0;object-fit:contain}
 .copy{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:30px;padding:16px 0;color:var(--mut);font-size:14px}.copy b{color:var(--or)}
 .hero h5::after,.tag::after{display:none}.hero h5::before,.tag::before{content:"";width:30px;height:2px;background:var(--or)}.hero h5::before{width:34px}
 .nav ul{gap:22px}.nav li a{font-size:15px;white-space:nowrap}.nav .btn{padding:9px 22px}

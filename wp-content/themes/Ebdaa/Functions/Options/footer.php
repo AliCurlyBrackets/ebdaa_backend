@@ -43,6 +43,83 @@ if ( function_exists( 'acf_add_local_field_group' ) ) {
 					'type'          => 'text',
 					'default_value' => 'إبداع',
 				),
+				array(
+					'key'        => 'field_footer_quick_links',
+					'label'      => 'Quick links',
+					'name'       => 'footer_quick_links',
+					'type'       => 'repeater',
+					'sub_fields' => array(
+						array(
+							'key'   => 'field_footer_quick_link_label',
+							'label' => 'Link name',
+							'name'  => 'label',
+							'type'  => 'text',
+						),
+						array(
+							'key'   => 'field_footer_quick_link_url',
+							'label' => 'Link',
+							'name'  => 'url',
+							'type'  => 'text',
+						),
+					),
+				),
+				array(
+					'key'        => 'field_footer_services',
+					'label'      => 'Services',
+					'name'       => 'footer_services',
+					'type'       => 'repeater',
+					'sub_fields' => array(
+						array(
+							'key'   => 'field_footer_service_label',
+							'label' => 'Service name',
+							'name'  => 'label',
+							'type'  => 'text',
+						),
+					),
+				),
+				array(
+					'key'           => 'field_footer_contact_email',
+					'label'         => 'Contact email',
+					'name'          => 'footer_contact_email',
+					'type'          => 'text',
+					'default_value' => 'hello@example.com',
+				),
+				array(
+					'key'           => 'field_footer_contact_phone',
+					'label'         => 'Contact phone',
+					'name'          => 'footer_contact_phone',
+					'type'          => 'text',
+					'default_value' => '+20 123 456 7890',
+				),
+				array(
+					'key'        => 'field_footer_social_links',
+					'label'      => 'Social links',
+					'name'       => 'footer_social_links',
+					'type'       => 'repeater',
+					'sub_fields' => array(
+						array(
+							'key'   => 'field_footer_social_label',
+							'label' => 'Link name',
+							'name'  => 'label',
+							'type'  => 'text',
+						),
+						array(
+							'key'           => 'field_footer_social_icon',
+							'label'         => 'Icon image',
+							'name'          => 'icon',
+							'type'          => 'image',
+							'return_format' => 'url',
+							'preview_size'  => 'medium',
+							'library'       => 'all',
+						),
+						array(
+							'key'   => 'field_footer_social_url',
+							'label' => 'Link',
+							'name'  => 'url',
+							'type'  => 'text',
+						),
+					),
+				),
 			),
 			'location'              => array(
 				array(
@@ -60,5 +137,72 @@ if ( function_exists( 'acf_add_local_field_group' ) ) {
 			'instruction_placement' => 'label',
 			'active'                => true,
 		)
+	);
+}
+
+function be_footer_default_quick_links() {
+	return array(
+		array(
+			'label' => 'الرئيسية',
+			'url'   => '#home',
+		),
+		array(
+			'label' => 'خدماتنا',
+			'url'   => 'services.html',
+		),
+		array(
+			'label' => 'أعمالنا',
+			'url'   => '#works',
+		),
+		array(
+			'label' => 'الباقات',
+			'url'   => '#pricing',
+		),
+		array(
+			'label' => 'المدونة',
+			'url'   => 'blog.html',
+		),
+	);
+}
+
+function be_footer_default_services() {
+	return array(
+		array(
+			'label' => 'تصميم المواقع',
+		),
+		array(
+			'label' => 'تطوير المتاجر',
+		),
+		array(
+			'label' => 'حلول مخصصة',
+		),
+		array(
+			'label' => 'استشارات رقمية',
+		),
+	);
+}
+
+function be_footer_default_social_links() {
+	return array(
+		array(
+			'label' => 'in',
+			'icon'  => '',
+			'url'   => '#',
+		),
+		array(
+			'label' => 'X',
+			'icon'  => '',
+			'url'   => '#',
+		),
+		array(
+			'label' => '▶',
+			'icon'  => '',
+			'url'   => '#',
+		),
+		array(
+			'label' => 'f',
+			'icon'  => '',
+			'url'   => '#',
+		),
 	);
 }
