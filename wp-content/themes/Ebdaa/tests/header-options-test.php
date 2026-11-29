@@ -208,6 +208,11 @@ check(
 	'header renders the button label and link from the options page'
 );
 check( substr_count( $html, '<li><a' ) === 2, 'header renders one list item per configured navigation link' );
+check(
+	strpos( $html, '<a class="btn pri" target="_blank" rel="noopener noreferrer" href="https://example.test/custom-button">TEST button label</a>' ) !== false,
+	'portfolio button opens in a new tab'
+);
+check( substr_count( $html, 'target="_blank"' ) === 1, 'only the portfolio button opens in a new tab' );
 
 $GLOBALS['ebdaa_test']['post_ids']  = array();
 $GLOBALS['ebdaa_test']['selectors'] = array();
@@ -315,6 +320,10 @@ check(
 check(
 	strpos( $default_html, 'href="#works">▦ عرض البورتفوليو</a>' ) !== false,
 	'default button preserves the original link and label'
+);
+check(
+	strpos( $default_html, '<a class="btn pri" target="_blank" rel="noopener noreferrer" href="#works">▦ عرض البورتفوليو</a>' ) !== false,
+	'default portfolio button opens in a new tab'
 );
 
 $header_source = file_get_contents( $theme_dir . '/header.php' );

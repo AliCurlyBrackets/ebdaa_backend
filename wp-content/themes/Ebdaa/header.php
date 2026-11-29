@@ -38,7 +38,7 @@ if ( ! is_array( $header_nav_links ) || empty( $header_nav_links ) ) {
                 <?php foreach ( $header_nav_links as $header_nav_index => $header_nav_link ) : ?>
                 <li><a <?php echo 0 === $header_nav_index ? 'class="on" ' : ''; ?>href="<?php echo be_header_href( $header_nav_link['url'] ); ?>"><?php echo esc_html( $header_nav_link['label'] ); ?></a></li>
                 <?php endforeach; ?>
-            </ul><a class="btn pri" href="<?php echo be_header_href( $header_button_link ); ?>"><?php echo esc_html( $header_button_label ); ?></a><button class="burger" id="bg"
+            </ul><a class="btn pri" target="_blank" rel="noopener noreferrer" href="<?php echo be_header_href( $header_button_link ); ?>"><?php echo esc_html( $header_button_label ); ?></a><button class="burger" id="bg"
                 aria-label="القائمة">☰</button>
         </div>
     </header>
