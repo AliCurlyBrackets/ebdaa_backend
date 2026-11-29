@@ -63,9 +63,13 @@ function check( $condition, $message ) {
 $page = isset( $GLOBALS['ebdaa_test']['options_pages']['feature-services'] ) ? $GLOBALS['ebdaa_test']['options_pages']['feature-services'] : array();
 
 
+check( count( $GLOBALS['ebdaa_test']['options_pages'] ) === 8, 'functions.php registers the Hero Section, Feature Services, About, Services, Clients, Reviews, FAQ and Footer Setting options pages' );
+
+
 check( count( $GLOBALS['ebdaa_test']['options_pages'] ) === 8, 'functions.php registers the Header Setting, Hero Section, Feature Services, About, Services, Clients, Reviews and FAQ options pages' );
 
 check( count( $GLOBALS['ebdaa_test']['options_pages'] ) === 8, 'functions.php registers the Hero Section, Feature Services, About, Services, Clients, Reviews, FAQ and Contact_Us options pages' );
+
 
 check( isset( $page['page_title'] ) && $page['page_title'] === 'Feature Services', 'options page title is Feature Services' );
 check( isset( $page['menu_title'] ) && $page['menu_title'] === 'Feature Services', 'options page appears in the admin sidebar as Feature Services' );
