@@ -14,6 +14,8 @@ include("Functions/Options/clients.php");
 include("Functions/Options/reviews.php");
 include("Functions/Options/faq.php");
 include("Functions/Options/footer.php");
+include("Functions/Options/header.php");
+include("Functions/Options/contact_us.php");
 include("inc/post-types/service.php");
 include("inc/acf/service-fields.php");
 include("inc/acf/options.php");
