@@ -41,8 +41,12 @@ function esc_attr( $value ) {
 function esc_url( $value ) {
 	$value = (string) $value;
 
-	if ( strpos( $value, 'javascript:' ) === 0 ) {
+	if ( '' === $value || strpos( $value, 'javascript:' ) === 0 ) {
 		return '';
+	}
+
+	if ( strpos( $value, ':' ) === false && ! in_array( $value[0], array( '/', '#', '?' ), true ) && ! preg_match( '/^[a-z0-9-]+?\.php/i', $value ) ) {
+		return 'http://' . $value;
 	}
 
 	return htmlspecialchars( $value, ENT_QUOTES, 'UTF-8' );
@@ -300,6 +304,14 @@ foreach ( array( '#home', 'services.html', '#works', '#about', '#clients', '#pri
 }
 check( substr_count( $default_html, '<li><a' ) === 9, 'defaults render the nine original navigation links' );
 check( strpos( $default_html, 'class="on"' ) !== false, 'first navigation link keeps its active class' );
+check(
+	strpos( $default_html, 'href="services.html">خدماتنا</a>' ) !== false,
+	'relative navigation URLs keep their original path'
+);
+check(
+	strpos( $default_html, 'href="blog.html">المدونة</a>' ) !== false,
+	'relative blog URL keeps its original path'
+);
 check(
 	strpos( $default_html, 'href="#works">▦ عرض البورتفوليو</a>' ) !== false,
 	'default button preserves the original link and label'

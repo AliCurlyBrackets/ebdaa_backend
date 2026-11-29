@@ -63,12 +63,18 @@ function check( $condition, $message ) {
 $page = isset( $GLOBALS['ebdaa_test']['options_pages']['feature-services'] ) ? $GLOBALS['ebdaa_test']['options_pages']['feature-services'] : array();
 
 
-check( count( $GLOBALS['ebdaa_test']['options_pages'] ) === 8, 'functions.php registers the Hero Section, Feature Services, About, Services, Clients, Reviews, FAQ and Footer Setting options pages' );
+$registered_pages = $GLOBALS['ebdaa_test']['options_pages'];
+
+check( count( $registered_pages ) === 10, 'functions.php registers all ten ACF options pages' );
+
+foreach ( array( 'header-setting', 'hero-section', 'feature-services', 'about', 'clients', 'reviews', 'faq', 'footer-setting', 'contact_us', 'be-services' ) as $slug ) {
+	check( isset( $registered_pages[ $slug ] ), "options page {$slug} is registered" );
+}
 
 
-check( count( $GLOBALS['ebdaa_test']['options_pages'] ) === 8, 'functions.php registers the Header Setting, Hero Section, Feature Services, About, Services, Clients, Reviews and FAQ options pages' );
 
-check( count( $GLOBALS['ebdaa_test']['options_pages'] ) === 8, 'functions.php registers the Hero Section, Feature Services, About, Services, Clients, Reviews, FAQ and Contact_Us options pages' );
+
+
 
 
 check( isset( $page['page_title'] ) && $page['page_title'] === 'Feature Services', 'options page title is Feature Services' );

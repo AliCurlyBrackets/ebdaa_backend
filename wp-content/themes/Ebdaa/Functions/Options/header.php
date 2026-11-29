@@ -97,6 +97,17 @@ if ( function_exists( 'acf_add_local_field_group' ) ) {
 	);
 }
 
+function be_header_href( $url ) {
+	$url = (string) $url;
+
+	// esc_url() prepends http:// to relative links such as services.html, so it validates here and esc_attr() renders the original value.
+	if ( '' === esc_url( $url ) ) {
+		return '';
+	}
+
+	return esc_attr( $url );
+}
+
 function be_header_default_nav_links() {
 	return array(
 		array(
