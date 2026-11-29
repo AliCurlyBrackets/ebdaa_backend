@@ -16,5 +16,5 @@ $categories = isset( $args['categories'] ) ? $args['categories'] : array();
     <div class="wd"><h4><?php echo esc_html__( 'التصنيفات', 'be' ); ?></h4>
         <div class="chs" id="cats"><?php foreach ( $categories as $category ) : ?><a href="<?php echo esc_url( get_category_link( $category->term_id ) ); ?>"><?php echo esc_html( $category->name ); ?> (<?php echo esc_html( $category->count ); ?>)</a><?php endforeach; ?></div>
     </div>
-    <div class="wd cta2"><small><?php echo esc_html__( 'موقعك يبدأ من', 'be' ); ?></small><b><?php echo esc_html__( '3000 جنيه', 'be' ); ?></b><p><?php echo esc_html__( 'والاستضافة والدومين علينا', 'be' ); ?></p><a class="btn pri" href="#contact"><?php echo esc_html__( 'شاهد الباقات', 'be' ); ?></a></div>
+    <div class="wd cta2"><small><?php echo esc_html__( 'موقعك يبدأ من', 'be' ); ?></small><b><?php echo esc_html__( '5000 جنيه', 'be' ); ?></b><p><?php echo esc_html__( 'والاستضافة والدومين علينا', 'be' ); ?></p><a class="btn pri" href="#contact"><?php echo esc_html__( 'شاهد الباقات', 'be' ); ?></a></div>
 </aside>
