@@ -7,6 +7,7 @@ $footer_services    = get_field( 'field_footer_services', 'options' );
 $footer_email       = get_field( 'field_footer_contact_email', 'options' );
 $footer_phone       = get_field( 'field_footer_contact_phone', 'options' );
 $footer_socials     = get_field( 'field_footer_social_links', 'options' );
+$popup_image        = get_field( 'field_popup_image', 'options' );
 
 if ( ! is_array( $footer_quick_links ) || empty( $footer_quick_links ) ) {
 	$footer_quick_links = be_footer_default_quick_links();
@@ -77,6 +78,15 @@ if ( ! is_array( $footer_socials ) || empty( $footer_socials ) ) {
 
     <?php if ( ! be_is_services_context() ) : ?>
     <script src="<?php echo get_template_directory_uri(  ) . '/assets/js/home.js' ?>"></script>
+    <?php endif; ?>
+    <?php if ( ! empty( $popup_image ) ) : ?>
+    <div id="be-popup" class="be-popup" hidden>
+        <div class="be-popup-card">
+            <button class="be-popup-close" type="button" aria-label="إغلاق">&times;</button>
+            <img class="be-popup-image" src="<?php echo esc_url( $popup_image ); ?>" alt="إعلان">
+        </div>
+    </div>
+    <script src="<?php echo esc_url( get_template_directory_uri() . '/assets/js/popup.js' ); ?>"></script>
     <?php endif; ?>
     <?php wp_footer(); ?>
 </body>

@@ -16,6 +16,7 @@ include("Functions/Options/faq.php");
 include("Functions/Options/footer.php");
 include("Functions/Options/header.php");
 include("Functions/Options/contact_us.php");
+include("Functions/Options/popup.php");
 include("inc/post-types/service.php");
 include("inc/acf/service-fields.php");
 include("inc/acf/options.php");
