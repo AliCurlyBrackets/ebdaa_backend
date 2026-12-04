@@ -160,6 +160,36 @@ $style_source = file_get_contents( $theme_dir . '/assets/css/style.css' );
 check( strpos( $style_source, '.be-popup[hidden]' ) !== false, 'hidden popup stays hidden until JavaScript shows it' );
 check( strpos( $style_source, '.be-popup-close' ) !== false, 'close icon is styled inside the popup' );
 check( strpos( $style_source, '.be-popup-image' ) !== false, 'popup image is sized for the viewport' );
+check(
+	(bool) preg_match( '/\.be-popup\{[^}]*place-items:center/', $style_source ) &&
+	(bool) preg_match( '/\.be-popup-card\{[^}]*margin:auto/', $style_source ),
+	'popup card is centered in the middle of the screen'
+);
+check(
+	(bool) preg_match( '/\.be-popup-card\{[^}]*max-width:min\((\d+)px,/', $style_source, $card_width ) &&
+	(int) $card_width[1] <= 600,
+	'popup card is capped to a smaller width'
+);
+check(
+	(bool) preg_match( '/\.be-popup-image\{[^}]*max-height:(\d+)vh/', $style_source, $image_height ) &&
+	(int) $image_height[1] <= 70,
+	'popup image is capped to a smaller height'
+);
+check(
+	(bool) preg_match( '/\.be-popup\{[^}]*background:rgba\(2,10,18,\.(\d+)\)/', $style_source, $overlay_alpha ) &&
+	(int) $overlay_alpha[1] <= 60,
+	'popup overlay is lighter than the previous nearly opaque shade'
+);
+check(
+	strpos( $style_source, '@keyframes be-popup-in' ) !== false &&
+	(bool) preg_match( '/\.be-popup-card\{[^}]*animation:be-popup-in/', $style_source ),
+	'popup card animates in when it opens'
+);
+check(
+	strpos( $style_source, 'transform:scale(.8)' ) !== false &&
+	strpos( $style_source, 'transform:scale(1)' ) !== false,
+	'opening animation scales the popup from back to front'
+);
 
 foreach ( array( 'index.php', 'single.php', 'archive.php', 'page-blog.php', 'page-services.php', 'single-service.php' ) as $template ) {
 	$template_source = file_get_contents( $theme_dir . '/' . $template );
