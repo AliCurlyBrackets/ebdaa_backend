@@ -22,6 +22,7 @@ function makeElement() {
 		},
 		getAttribute() { return ''; },
 		setAttribute() {},
+		closest(selector) { return selector === '.q > button' ? this : null; },
 		querySelector() { return null; },
 		querySelectorAll() { return []; },
 		addEventListener() {},
@@ -38,11 +39,17 @@ const buttons = questions.map((question) => {
 	return button;
 });
 
+const faq = makeElement();
+faq.listeners = {};
+faq.addEventListener = function (type, fn) { (this.listeners[type] = this.listeners[type] || []).push(fn); };
+faq.querySelectorAll = function (selector) { return selector === '.q' ? questions : []; };
+
 const document = {
 	documentElement: makeElement(),
 	addEventListener() {},
 	querySelector(selector) {
 		if (selector === '#bg') return null;
+		if (selector === '#faq .faq') return faq;
 		return makeElement();
 	},
 	querySelectorAll(selector) {
@@ -80,9 +87,13 @@ try {
 }
 
 assert.notStrictEqual(error, null, 'home.js still throws when an unrelated section lacks its element');
-assert.strictEqual(typeof buttons[0].onclick, 'function', 'FAQ handler attaches before unrelated script code can throw');
+assert.strictEqual((faq.listeners.click || []).length, 1, 'FAQ handler attaches before unrelated script code can throw');
 
-buttons[1].onclick();
+function clickQuestion(button) {
+	(faq.listeners.click || []).forEach((handler) => handler({ target: button, stopPropagation() {} }));
+}
+
+clickQuestion(buttons[1]);
 assert.strictEqual(questions[0].classList.contains('open'), false, 'opening another FAQ closes the previous answer');
 assert.strictEqual(questions[1].classList.contains('open'), true, 'clicking a FAQ opens its answer');
 

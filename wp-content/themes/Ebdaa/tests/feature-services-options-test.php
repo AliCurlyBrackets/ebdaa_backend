@@ -65,9 +65,9 @@ $page = isset( $GLOBALS['ebdaa_test']['options_pages']['feature-services'] ) ? $
 
 $registered_pages = $GLOBALS['ebdaa_test']['options_pages'];
 
-check( count( $registered_pages ) === 10, 'functions.php registers all ten ACF options pages' );
+check( count( $registered_pages ) === 11, 'functions.php registers all eleven ACF options pages' );
 
-foreach ( array( 'header-setting', 'hero-section', 'feature-services', 'about', 'clients', 'reviews', 'faq', 'footer-setting', 'contact_us', 'be-services' ) as $slug ) {
+foreach ( array( 'header-setting', 'hero-section', 'feature-services', 'about', 'clients', 'reviews', 'faq', 'footer-setting', 'contact_us', 'be-services', 'popup' ) as $slug ) {
 	check( isset( $registered_pages[ $slug ] ), "options page {$slug} is registered" );
 }
 

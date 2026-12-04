@@ -206,11 +206,11 @@ foreach ( $GLOBALS['ebdaa_test']['values'] as $key => $value ) {
 	}
 }
 
-check( count( $GLOBALS['ebdaa_test']['post_ids'] ) === 8, 'footer template reads every field from the options page' );
+check( count( $GLOBALS['ebdaa_test']['post_ids'] ) === 9, 'footer template reads every field from the options page' );
 check(
 	count( array_filter( $GLOBALS['ebdaa_test']['selectors'], function ( $selector ) {
 		return strpos( $selector, 'field_' ) === 0;
-	} ) ) === 8,
+	} ) ) === 9,
 	'footer template resolves fields by their ACF keys'
 );
 check(
