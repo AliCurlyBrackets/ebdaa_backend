@@ -107,6 +107,10 @@ check(
 	strpos( $html, 'src="https://example.test/wp-content/uploads/2026/11/uploaded-popup.webp"' ) !== false,
 	'popup renders the image uploaded in the options page'
 );
+check(
+	strpos( $html, 'data-popup-image="https://example.test/wp-content/uploads/2026/11/uploaded-popup.webp"' ) !== false,
+	'popup carries the image URL so its dismissal can be scoped to this image'
+);
 check( strpos( $html, 'alt="إعلان"' ) !== false, 'popup image has descriptive alt text' );
 check(
 	(bool) preg_match( '/<button[^>]*class="be-popup-close"[^>]*>&times;<\/button>/', $html ),

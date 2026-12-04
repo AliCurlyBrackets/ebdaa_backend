@@ -80,7 +80,7 @@ if ( ! is_array( $footer_socials ) || empty( $footer_socials ) ) {
     <script src="<?php echo get_template_directory_uri(  ) . '/assets/js/home.js' ?>"></script>
     <?php endif; ?>
     <?php if ( ! empty( $popup_image ) ) : ?>
-    <div id="be-popup" class="be-popup" hidden>
+    <div id="be-popup" class="be-popup" data-popup-image="<?php echo esc_url( $popup_image ); ?>" hidden>
         <div class="be-popup-card">
             <button class="be-popup-close" type="button" aria-label="إغلاق">&times;</button>
             <img class="be-popup-image" src="<?php echo esc_url( $popup_image ); ?>" alt="إعلان">

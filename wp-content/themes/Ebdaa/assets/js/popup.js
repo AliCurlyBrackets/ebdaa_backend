@@ -4,7 +4,8 @@
   var popup = document.getElementById('be-popup');
   if (!popup) return;
 
-  var KEY = 'be-popup-seen';
+  var image = popup.getAttribute('data-popup-image') || '';
+  var KEY = 'be-popup-seen:' + image;
 
   function wasSeen() {
     try {

@@ -13,10 +13,11 @@ function makeCloseButton() {
 	};
 }
 
-function makePopup() {
+function makePopup(image) {
 	return {
 		hidden: true,
 		close: makeCloseButton(),
+		getAttribute(name) { return name === 'data-popup-image' ? image : null; },
 		querySelector(selector) { return selector === '.be-popup-close' ? this.close : null; },
 	};
 }
@@ -48,38 +49,55 @@ function run(popup, storage) {
 	assert.strictEqual(error, null, 'popup.js must initialise without errors: ' + (error && error.message));
 }
 
-const popup = makePopup();
+const firstImage = 'https://example.test/uploads/promo-a.webp';
+const secondImage = 'https://example.test/uploads/promo-b.webp';
+const firstKey = 'be-popup-seen:' + firstImage;
+const secondKey = 'be-popup-seen:' + secondImage;
+
+const popup = makePopup(firstImage);
 const storage = makeStorage();
 run(popup, storage);
 
 assert.strictEqual(popup.hidden, false, 'popup is shown on the first page open');
-assert.strictEqual(storage.values['be-popup-seen'], '1', 'showing the popup records that it has been seen');
+assert.strictEqual(storage.values[firstKey], '1', 'showing the popup records that this image has been seen');
+assert.strictEqual(
+	Object.prototype.hasOwnProperty.call(storage.values, 'be-popup-seen'),
+	false,
+	'a dismissal is scoped to its image, not a permanent global flag'
+);
 
-const nextPopup = makePopup();
+const nextPopup = makePopup(firstImage);
 run(nextPopup, makeStorage(storage.values));
 
-assert.strictEqual(nextPopup.hidden, true, 'popup stays hidden on later page opens');
+assert.strictEqual(nextPopup.hidden, true, 'popup stays hidden on later page opens with the same image');
 
-const closedPopup = makePopup();
-const closeStorage = makeStorage({ 'be-popup-seen': '1' });
+const newImageStorage = makeStorage(storage.values);
+const newImagePopup = makePopup(secondImage);
+run(newImagePopup, newImageStorage);
+
+assert.strictEqual(newImagePopup.hidden, false, 'uploading a new image shows the popup again');
+assert.strictEqual(newImageStorage.values[secondKey], '1', 'the new image gets its own dismissal record');
+
+const closedPopup = makePopup(firstImage);
+const closeStorage = makeStorage({ [firstKey]: '1' });
 closedPopup.hidden = false;
 run(closedPopup, closeStorage);
 closedPopup.close.click();
 
 assert.strictEqual(closedPopup.hidden, true, 'the close icon hides the popup');
-assert.strictEqual(closeStorage.values['be-popup-seen'], '1', 'closing keeps the popup dismissed');
+assert.strictEqual(closeStorage.values[firstKey], '1', 'closing keeps the popup dismissed');
 
-const firstVisitClosePopup = makePopup();
+const firstVisitClosePopup = makePopup(firstImage);
 const firstVisitCloseStorage = makeStorage();
 run(firstVisitClosePopup, firstVisitCloseStorage);
 firstVisitClosePopup.close.click();
 
 assert.strictEqual(firstVisitClosePopup.hidden, true, 'a first-visit close hides the popup');
-assert.strictEqual(firstVisitCloseStorage.values['be-popup-seen'], '1', 'a first-visit close is remembered');
+assert.strictEqual(firstVisitCloseStorage.values[firstKey], '1', 'a first-visit close is remembered');
 
 run(null, makeStorage());
 
-const blockedPopup = makePopup();
+const blockedPopup = makePopup(firstImage);
 run(blockedPopup, makeStorage(null, true));
 
 assert.strictEqual(blockedPopup.hidden, false, 'popup still shows when browser storage is unavailable');
