@@ -17,3 +17,4 @@ if ( ! is_array( $faq_items ) || empty( $faq_items ) ) {
                     </div><?php endforeach; ?></div>
             </div>
         </section>
+

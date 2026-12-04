@@ -1,7 +1,14 @@
 <?php
-$header_logo      = get_field( 'field_header_logo', 'options' );
-$header_link      = get_field( 'field_header_link', 'options' );
-$header_link_name = get_field( 'field_header_link_name', 'options' );
+$header_logo         = get_field( 'field_header_logo', 'options' );
+$header_link         = get_field( 'field_header_link', 'options' );
+$header_link_name    = get_field( 'field_header_link_name', 'options' );
+$header_nav_links    = get_field( 'field_header_nav_links', 'options' );
+$header_button_label = get_field( 'field_header_button_label', 'options' );
+$header_button_link  = get_field( 'field_header_button_link', 'options' );
+
+if ( ! is_array( $header_nav_links ) || empty( $header_nav_links ) ) {
+	$header_nav_links = be_header_default_nav_links();
+}
 ?>
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
@@ -28,16 +35,10 @@ $header_link_name = get_field( 'field_header_link_name', 'options' );
                         alt="<?php echo esc_attr( $header_link_name ); ?>"></a>
             <?php endif; ?>
             <ul id="mn">
-                <li><a class="on" href="#home">الرئيسية</a></li>
-                <li><a href="services.html">خدماتنا</a></li>
-                <li><a href="#works">أعمالنا</a></li>
-                <li><a href="#about">من نحن</a></li>
-                <li><a href="#clients">عملاؤنا</a></li>
-                <li><a href="#pricing">الباقات</a></li>
-                <li><a href="blog.html">المدونة</a></li>
-                <li><a href="#faq">الأسئلة الشائعة</a></li>
-                <li><a href="#contact">تواصل معنا</a></li>
-            </ul><a class="btn pri" href="#works">▦ عرض البورتفوليو</a><button class="burger" id="bg"
+                <?php foreach ( $header_nav_links as $header_nav_index => $header_nav_link ) : ?>
+                <li><a <?php echo 0 === $header_nav_index ? 'class="on" ' : ''; ?>href="<?php echo be_header_href( $header_nav_link['url'] ); ?>"><?php echo esc_html( $header_nav_link['label'] ); ?></a></li>
+                <?php endforeach; ?>
+            </ul><a class="btn pri" target="_blank" rel="noopener noreferrer" href="<?php echo be_header_href( $header_button_link ); ?>"><?php echo esc_html( $header_button_label ); ?></a><button class="burger" id="bg"
                 aria-label="القائمة">☰</button>
         </div>
     </header>
