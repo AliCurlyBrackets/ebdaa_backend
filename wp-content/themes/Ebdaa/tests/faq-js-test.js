@@ -26,6 +26,7 @@ function makeElement(id, attrs) {
 		},
 		getAttribute(name) { return this.attrs[name] === undefined ? '' : this.attrs[name]; },
 		setAttribute(name, value) { this.attrs[name] = value; },
+		closest(selector) { return selector === '.q > button' ? this : null; },
 		querySelector() { return null; },
 		querySelectorAll() { return []; },
 		addEventListener(type, fn) { (this.listeners[type] = this.listeners[type] || []).push(fn); },
@@ -57,6 +58,10 @@ byId.mn.children = [
 	makeElement('nav-faq', { href: '#faq' }),
 ];
 
+const faq = makeElement('faq');
+faq.querySelectorAll = (selector) => (selector === '.q' ? questionElements : []);
+byId['faq .faq'] = faq;
+
 const document = {
 	documentElement: makeElement('html'),
 	addEventListener() {},
@@ -78,6 +83,7 @@ IntersectionObserver.prototype.unobserve = function () {};
 const sandbox = {
 	document,
 	console,
+	window: { IntersectionObserver },
 	scrollY: 0,
 	innerWidth: 1000,
 	innerHeight: 800,
@@ -102,17 +108,21 @@ try {
 
 assert.strictEqual(error, null, 'home.js must finish initialising on the home page: ' + (error && error.message));
 
-assert.strictEqual(typeof questionButtons[1].onclick, 'function', 'FAQ question buttons receive a click handler');
+function clickQuestion(button) {
+	const handlers = faq.listeners.click || [];
+	assert.strictEqual(handlers.length, 1, 'FAQ container receives a click handler');
+	handlers.forEach((handler) => handler({ target: button, stopPropagation() {} }));
+}
 
-questionButtons[1].onclick();
+clickQuestion(questionButtons[1]);
 assert.strictEqual(questionElements[0].classList.contains('open'), false, 'opening another FAQ closes the previous answer');
 assert.strictEqual(questionElements[1].classList.contains('open'), true, 'clicking a FAQ opens its answer');
 
-questionButtons[1].onclick();
+clickQuestion(questionButtons[1]);
 assert.strictEqual(questionElements[1].classList.contains('open'), false, 'clicking an open FAQ closes its answer');
 
-questionButtons[2].onclick();
-questionButtons[0].onclick();
+clickQuestion(questionButtons[2]);
+clickQuestion(questionButtons[0]);
 assert.strictEqual(questionElements[0].classList.contains('open'), true, 'reopening a FAQ works after another one was closed');
 assert.strictEqual(questionElements[2].classList.contains('open'), false, 'only one FAQ answer stays open');
 
