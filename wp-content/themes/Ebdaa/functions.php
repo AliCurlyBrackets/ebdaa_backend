@@ -22,6 +22,7 @@ include("inc/acf/service-fields.php");
 include("inc/acf/options.php");
 include("inc/services-data.php");
 include("inc/blog-data.php");
+include("inc/blog-page.php");
 
 function be_add_post_thumbnails_support() {
 	add_theme_support( 'post-thumbnails' );

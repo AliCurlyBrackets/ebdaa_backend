@@ -2,6 +2,10 @@
 
 $theme_dir = dirname( __DIR__ );
 
+if ( ! defined( 'OBJECT' ) ) {
+	define( 'OBJECT', 'OBJECT' );
+}
+
 $GLOBALS['be_test'] = array(
 	'actions'         => array(),
 	'filters'         => array(),
@@ -13,6 +17,9 @@ $GLOBALS['be_test'] = array(
 	'query_vars'      => array(),
 	'enqueued'        => array(),
 	'inline'          => array(),
+	'inserted_posts'  => array(),
+	'pages_by_path'   => array(),
+	'insert_error'    => false,
 	'context'         => array(
 		'singular'      => false,
 		'home'          => false,
@@ -93,8 +100,34 @@ function get_category_link( $term_id ) {
 	return 'https://ebdaa.test/category/' . $term_id . '/';
 }
 
+function get_page_by_path( $path, $output = OBJECT, $post_type = 'page' ) {
+	return isset( $GLOBALS['be_test']['pages_by_path'][ $path ] ) ? $GLOBALS['be_test']['pages_by_path'][ $path ] : null;
+}
+
+function wp_insert_post( $postarr, $wp_error = false ) {
+	$GLOBALS['be_test']['inserted_posts'][] = $postarr;
+
+	if ( $GLOBALS['be_test']['insert_error'] ) {
+		return new WP_Error( 'could_not_insert_page' );
+	}
+
+	return 501 + count( $GLOBALS['be_test']['inserted_posts'] );
+}
+
+class WP_Error {
+	private $message;
+
+	public function __construct( $message ) {
+		$this->message = $message;
+	}
+
+	public function get_error_message() {
+		return $this->message;
+	}
+}
+
 function is_wp_error( $thing ) {
-	return false;
+	return $thing instanceof WP_Error;
 }
 
 function wp_trim_words( $content, $count ) {
@@ -399,6 +432,29 @@ foreach ( array( 'single.php', 'archive.php', 'page-blog.php' ) as $template ) {
 	$source = file_get_contents( $theme_dir . '/' . $template );
 	check( strpos( $source, 'template-parts/blog/' ) !== false, "{$template} delegates to the blog template parts" );
 }
+
+/* --- Blog page --- */
+
+$page_template = file_get_contents( $theme_dir . '/page-blog.php' );
+check( strpos( $page_template, 'Template Name: Blog' ) !== false, 'the page template is named Blog' );
+
+$blog_page_id = be_blog_ensure_page();
+check( count( $GLOBALS['be_test']['inserted_posts'] ) === 1, 'the Blog page is created when none exists' );
+$inserted_page = $GLOBALS['be_test']['inserted_posts'][0];
+check( $inserted_page['post_title'] === 'Blog', 'the created page is titled Blog' );
+check( $inserted_page['post_name'] === 'blog', 'the created page uses the blog slug' );
+check( $inserted_page['post_type'] === 'page' && $inserted_page['post_status'] === 'publish', 'the created page is a published page' );
+check( get_post_meta( $blog_page_id, '_wp_page_template', true ) === 'page-blog.php', 'the Blog page uses the Blog template' );
+
+$GLOBALS['be_test']['pages_by_path']['blog'] = (object) array( 'ID' => 888 );
+be_blog_ensure_page();
+check( count( $GLOBALS['be_test']['inserted_posts'] ) === 1, 'an existing Blog page is reused, not duplicated' );
+check( get_post_meta( 888, '_wp_page_template', true ) === 'page-blog.php', 'the existing page is related to the Blog template' );
+
+unset( $GLOBALS['be_test']['pages_by_path']['blog'] );
+$GLOBALS['be_test']['insert_error'] = true;
+check( is_wp_error( be_blog_ensure_page() ), 'a failed page insert is surfaced as an error' );
+$GLOBALS['be_test']['insert_error'] = false;
 
 $home_js = file_get_contents( $theme_dir . '/assets/js/home.js' );
 check( strpos( $home_js, "#hposts').innerHTML" ) === false, 'the home script no longer overwrites server-rendered posts' );
